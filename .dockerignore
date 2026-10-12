@@ -12,3 +12,8 @@ upload/
 staticfiles/
 *.sqlite3
 .DS_Store
+
+# Business runtime files moved under matchSys.
+matchSys/upload/
+matchSys/logs/
+matchSys/staticfiles/

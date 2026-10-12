@@ -1,0 +1,17 @@
+.git
+**/__pycache__/
+**/*.py[cod]
+**/.env
+**/.venv/
+**/venv/
+**/node_modules/
+**/.DS_Store
+matchSys/upload/
+matchSys/logs/
+matchSys/staticfiles/
+*.sqlite3
+academy/
+ai_interview/
+docker_mysql_img/
+docs/
+nginx/

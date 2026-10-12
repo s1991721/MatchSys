@@ -2,7 +2,8 @@
 FROM python:3.12-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
-    PYTHONUNBUFFERED=1
+    PYTHONUNBUFFERED=1 \
+    WEBSITE_ROOT=/app/website
 
 WORKDIR /app
 
@@ -15,11 +16,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 
 # 先拷贝依赖文件，利用 docker layer cache
-COPY requirements.txt /app/
+COPY matchSys/requirements.txt /app/
 RUN pip install --no-cache-dir -r requirements.txt
 
 # 再拷贝项目代码
-COPY . /app/
+COPY matchSys/ /app/
+COPY website/ /app/website/
 
 # 收集静态文件（生产推荐）
 # 注意：这里需要 settings 能在构建时正常加载（不要依赖运行时才有的敏感变量）

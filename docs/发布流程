@@ -26,8 +26,8 @@ docker network connect matchsys-net matchsys-mysql-test
 docker network connect matchsys-net matchsys-test
 ------------------------------------------------ Django 镜像
 
-docker buildx build -f ./Dockerfile --platform linux/amd64,linux/arm64 --no-cache -t jef4267/matchsys-web:3.2 --push .
-docker build -f ./Dockerfile --no-cache -t jef4267/matchsys-web:3.2 .
+docker buildx build -f matchSys/Dockerfile --platform linux/amd64,linux/arm64 --no-cache -t jef4267/matchsys-web:3.2 --push .
+docker build -f matchSys/Dockerfile --no-cache -t jef4267/matchsys-web:3.2 .
 
 docker run --name matchsys-test \
   -p 8000:8000 \

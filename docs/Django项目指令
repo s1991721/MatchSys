@@ -1,3 +1,6 @@
+现有业务系统：在仓库根目录执行
+.venv/bin/python matchSys/manage.py runserver
+
 --创建虚拟环境
 python -m venv matchSys
 

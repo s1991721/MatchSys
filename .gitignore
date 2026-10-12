@@ -4,11 +4,12 @@ qiuren/__pycache__/**
 qiuren/migrations/__pycache__/__init__.cpython-313.pyc
 credentials.json
 token.json
-project/__pycache__/**
-bpmatch/__pycache__/**
-/bpmatch/migrations/**
+matchSys/project/__pycache__/**
+matchSys/bpmatch/__pycache__/**
+/matchSys/bpmatch/migrations/**
+!/matchSys/bpmatch/migrations/__init__.py
 /.idea/**
-/upload/**
+/matchSys/upload/**
 .idea/
 *.iml
 __pycache__/
@@ -16,7 +17,7 @@ __pycache__/
 .DS_Store
 /.$ER.drawio.bkp
 /.vscode/
-/logs/**
+/matchSys/logs/**
 /ai_interview/back/.venv/**
 /ai_interview/back/media/**
 /ai_interview/back/.env

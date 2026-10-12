@@ -17,6 +17,7 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent.parent
 STATIC_ROOT = BASE_DIR / "staticfiles"
 UPLOAD_ROOT = BASE_DIR / "upload"
+WEBSITE_ROOT = Path(os.environ.get("WEBSITE_ROOT", BASE_DIR.parent / "website"))
 
 
 

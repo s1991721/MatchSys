@@ -29,7 +29,7 @@ LINE 回调地址需要附加 `?tenant_domain=company.com`，回调仍使用对�
 原业务数据库仍显示“待接入”，未自动迁移；旧的非邮箱账号不再适用新登录入口。
 原业务库的数据接入及文件存储隔离不是本次数据库路由改造内容。
 
-验证：`ENABLE_SCHEDULER=false .venv/bin/python manage.py test project.test_tenancy`。
+验证：`ENABLE_SCHEDULER=false .venv/bin/python matchSys/manage.py test project.test_tenancy`。
 10 项测试覆盖上下文恢复、后台线程隔离、Cookie 签名、会话绑定、请求头
 冲突、事务内禁止切换、连接重建、任务 token 路径绑定和配置缓存隔离。
 另外使用两个临时 MySQL 租户验证登录、租户数据库会话、公司配置查询、

@@ -325,7 +325,7 @@ urlpatterns = [
     path(
         "aomera-logo-mark-navy.png",
         cache_static_asset(static_serve),
-        {"document_root": settings.BASE_DIR / "website", "path": "aomera-logo-mark-navy.png"},
+        {"document_root": settings.WEBSITE_ROOT, "path": "aomera-logo-mark-navy.png"},
     ),
 
     # ###################################-API-###################################

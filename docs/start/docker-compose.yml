@@ -22,7 +22,7 @@ services:
       - matchsys-net
 
   web:
-    image: jef4267/matchsys-web:3.1
+    image: jef4267/matchsys-web:3.2
     container_name: matchsys-web
     restart: unless-stopped
     command: >
@@ -43,7 +43,7 @@ services:
       - web_logs:/app/logs
 
   ai_interview:
-    image: jef4267/ai-interview:1.0
+    image: jef4267/ai-interview:1.1
     container_name: matchsys-ai-interview
     restart: unless-stopped
     command: >
@@ -68,7 +68,7 @@ services:
       - ai_interview_media:/app/media
 
   nginx:
-    image: jef4267/matchsys-nginx:3.3
+    image: jef4267/matchsys-nginx:3.4
     container_name: matchsys-nginx
     restart: unless-stopped
     depends_on:

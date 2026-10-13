@@ -3,6 +3,7 @@ import secrets
 from datetime import datetime, time, timedelta
 from urllib.parse import quote
 
+from django.core.signing import Signer
 from django.conf import settings
 from django.db import transaction
 from django.db.models import Count, F, Q
@@ -621,27 +622,11 @@ def report_write(request, pk):
     )
 
 
-@endpoint(["POST"])
-def invitation_rotate(request, pk):
-    """重新生成面试邀请凭证。
-
-    接口：POST /api/interviews/{pk}/invitation（兼容末尾 /）。
-    认证：企业 session，并通过 X-CSRFToken 校验。
-    路径参数：pk 为当前企业的面试 ID；无需请求体。
-    返回：200，data 包含 invitation_code、invitation_url、invite_expires_at。
-    规则：仅未过期的 waiting 面试可轮换；旧凭证失效，不扣额度，不延长有效期；
-        原始凭证只在响应中返回，数据库保存 SHA-256 哈希。
-    错误：401 未登录；403 CSRF 失败；404 不存在或不属于当前企业；409 面试不可编辑。
-    """
-    with transaction.atomic():
-        item = get_item(owned(request, lock=True), pk)
-        if effective_status(item) != "waiting":
-            raise APIError(
-                "仅待参加的面试可以重新生成邀请。", "interview_not_editable", 409
-            )
-        code, item.invitation_token_hash = new_invitation()
-        item.updated_at, item.updated_by = timezone.now(), request.account.id
-        item.save(update_fields=["invitation_token_hash", "updated_at", "updated_by"])
-    return success(
-        {**invitation_data(code), "invite_expires_at": item.invite_expires_at}
-    )
+@endpoint(["GET"])
+def invitation_read(request, pk):
+    """读取稳定的面试入口；不轮换凭证、不延长有效期，旧邀请仍可使用。"""
+    item = get_item(owned(request), pk)
+    code = "link." + Signer(salt="interview-link:" + item.invitation_token_hash).sign(str(item.id))
+    response = success({**invitation_data(code), "invite_expires_at": item.invite_expires_at})
+    response["Cache-Control"] = "no-store"
+    return response

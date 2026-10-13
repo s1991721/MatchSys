@@ -18,7 +18,7 @@ for route, view, name in [
     ("interviews", views.interviews, "interviews"),
     ("interviews/<int:pk>", views.interview_detail, "interview_detail"),
     ("interviews/<int:pk>/recording", media.recording, "recording"),
-    ("interviews/<int:pk>/invitation", views.invitation_rotate, "invitation_rotate"),
+    ("interviews/<int:pk>/invitation", views.invitation_read, "invitation_read"),
     ("reports", views.reports, "reports"),
     ("reports/<int:pk>", views.report_detail, "report_detail"),
     ("reports/<int:pk>/read", views.report_read, "report_read"),

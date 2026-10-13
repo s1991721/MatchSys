@@ -135,16 +135,10 @@
     try { return sessionStorage.getItem(invitationKey(owner, id)); } catch { return null; }
   };
   api.copyInvitation = async (owner, id, lang) => {
-    let url = api.cachedInvitation(owner, id);
-    if (!url) {
-      // 后端不保存原始凭证，重新生成前明确告知旧链接会失效。
-      if (!window.confirm(lang === 'zh-CN' ? '重新生成邀请链接后，旧链接将失效。是否继续？' : '招待リンクを再発行すると、以前のリンクは無効になります。続けますか？')) return false;
-      const response = await api.requestJson(`/interviews/${id}/invitation`, {method:'POST'});
-      url = response.data.invitation_url;
-      api.cacheInvitation(owner, id, url);
-    }
+    const response = await api.requestJson(`/interviews/${id}/invitation`);
+    const url = response.data.invitation_url;
     try { await navigator.clipboard.writeText(url); }
-    catch { window.prompt(lang === 'zh-CN' ? '请复制邀请链接' : '招待リンクをコピーしてください', url); }
+    catch { window.prompt(lang === 'zh-CN' ? '请复制面试链接' : '面接リンクをコピーしてください', url); return false; }
     return true;
   };
 })();

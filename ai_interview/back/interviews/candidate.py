@@ -7,6 +7,7 @@ import ssl
 import certifi
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError, URLError
+from django.core.signing import Signer, BadSignature
 from django.conf import settings
 from datetime import timedelta
 from functools import wraps
@@ -56,15 +57,28 @@ def lookup(data, lock=False):
     code = data.get('code')
     if not isinstance(code,str):
         raise APIError('面试码无效。','invalid_invitation',404)
-    code = re.sub(r'[\s-]','',code).lower()
-    if not re.fullmatch(r'[a-f0-9]{16}',code):
-        raise APIError('面试码无效。','invalid_invitation',404)
-    from django.db.models import Q
     query = Interview.objects.filter(deleted_at__isnull=True)
     if lock:query=query.select_for_update()
-    items=list(query.filter(Q(invitation_token_hash=hashlib.sha256(code.encode()).hexdigest()) | Q(invitation_token_hash__startswith=code))[:2])
-    if len(items)!=1:raise APIError('面试码无效。','invalid_invitation',404)
-    item=items[0]
+    if code.startswith('link.'):
+        signed = code[5:]
+        identifier = signed.split(':', 1)[0]
+        if not identifier.isdigit() or len(identifier) > 20:
+            raise APIError('面试码无效。','invalid_invitation',404)
+        item = query.filter(id=int(identifier)).first()
+        if item is None:
+            raise APIError('面试码无效。','invalid_invitation',404)
+        try:
+            Signer(salt='interview-link:' + item.invitation_token_hash).unsign(signed)
+        except BadSignature:
+            raise APIError('面试码无效。','invalid_invitation',404)
+    else:
+        code = re.sub(r'[\s-]','',code).lower()
+        if not re.fullmatch(r'[a-f0-9]{16}',code):
+            raise APIError('面试码无效。','invalid_invitation',404)
+        from django.db.models import Q
+        items=list(query.filter(Q(invitation_token_hash=hashlib.sha256(code.encode()).hexdigest()) | Q(invitation_token_hash__startswith=code))[:2])
+        if len(items)!=1:raise APIError('面试码无效。','invalid_invitation',404)
+        item=items[0]
     if item.status=='expired' or (item.status=='waiting' and item.invite_expires_at<=timezone.now()):
         raise APIError('邀请已过期，请联系邀请方。','invitation_expired',410)
     if item.status not in ('waiting','running','submitting','completed','abnormal'):

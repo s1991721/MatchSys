@@ -38,6 +38,7 @@ services:
       DB_PASSWORD: bpmatch_user_AbCdEfG
       DB_HOST: db
       DB_PORT: 3306
+      COMPANY_LOGIN_URL: /matchSys/login.html
     volumes:
       - web_upload:/app/upload
       - web_logs:/app/logs
@@ -57,6 +58,8 @@ services:
       - matchsys-net
     environment:
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      AI_INTERVIEW_DEBUG: "false"
+      AI_INTERVIEW_INVITATION_BASE_URL: ${AI_INTERVIEW_INVITATION_BASE_URL:-https://aomera.co.jp/ai_interview/candidate.html}
       AI_INTERVIEW_REALTIME_MODEL: ${AI_INTERVIEW_REALTIME_MODEL:-gpt-realtime}
       AI_INTERVIEW_REALTIME_VOICE: ${AI_INTERVIEW_REALTIME_VOICE:-marin}
       AI_INTERVIEW_DB_NAME: ai_interview

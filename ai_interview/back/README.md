@@ -266,7 +266,6 @@ MediaRecorder 录制候选人视频和 WebAudio 混合音频（候选人 + 实�
 项目根目录运行：
 
 ```sh
-.venv/bin/python ai_interview/back/tests/candidate_contract.py
 .venv/bin/python ai_interview/back/tests/finalization_contract.py
 .venv/bin/python ai_interview/back/tests/browser_contract.py
 node ai_interview/back/tests/candidate_frontend.cjs

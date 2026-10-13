@@ -160,6 +160,11 @@ TASK_BASE_URL = "http://127.0.0.1:8000"
 # https://docs.djangoproject.com/en/5.2/howto/static-files/
 
 STATIC_URL = "/static/"
+COMPANY_LOGIN_URL = os.environ.get("COMPANY_LOGIN_URL", "/login.html")
+
+# Nginx terminates TLS and overwrites this header before proxying to Gunicorn.
+# Django must see the public HTTPS scheme for same-origin CSRF checks.
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
 # Allow same-origin iframes for the dashboard shell.
 X_FRAME_OPTIONS = "SAMEORIGIN"

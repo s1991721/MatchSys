@@ -1,5 +1,6 @@
 import logging
 
+from django.conf import settings
 from django.db import DatabaseError
 from django.middleware.csrf import rotate_token
 from django.shortcuts import redirect, render
@@ -42,6 +43,7 @@ def login(request):
         error = "账号或密码错误"
     return render(request, "tenant_management/login.html", {
         "error": error, "username": username,
+        "company_login_url": settings.COMPANY_LOGIN_URL,
     })
 
 

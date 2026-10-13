@@ -6,6 +6,10 @@
 定时调度跳过停用租户。重新启用后必须重新登录。原业务库仍需先接入租户管理。
 
 入口：`/tenant-management/login/`；管理首页：`/tenant-management/`。
+生产 Nginx 将 `/matchSys/tenant-management/` 下的入口以 308 跳转到上述原生路径，
+再代理到 Django，避免静态页面回退。表单、登录跳转及平台 Cookie 使用同一路径。
+部署配置设置 `COMPANY_LOGIN_URL=/matchSys/login.html`，用于返回公司登录页；
+本地开发默认 `/login.html`。
 
 固定平台账号：`platform_admin`；初始密码：`MatchSys@2026`。
 账号和密码哈希在 `credentials.py` 中维护，不使用数据库账号表。

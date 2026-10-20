@@ -59,14 +59,18 @@ def dashboard(request):
         try:
             action = request.POST.get("action")
             domain = request.POST.get("email_domain", "")
-            if action == "create":
+            if action in {"create", "import"}:
                 if "email_domain_label" in request.POST:
                     label = request.POST.get("email_domain_label", "").strip()
                     if not label or "." in label or "@" in label:
                         raise ValueError("请只填写邮箱域名中间部分，例如 XXXX，不需要 @ 或 .com")
                     domain = label + ".com"
-                services.create_tenant(request.POST.get("company_name", ""), domain, request.POST.get("password", ""))
-                notice = "租户创建成功，管理员账号：admin@" + services.normalize_domain(domain)
+                if action == "import":
+                    target = services.import_tenant(request.POST.get("company_name", ""), domain, request.POST.get("admin_employee_id"))
+                    notice = "复制完成，租户已启用：" + target
+                else:
+                    services.create_tenant(request.POST.get("company_name", ""), domain, request.POST.get("password", ""))
+                    notice = "租户创建成功，管理员账号：admin@" + services.normalize_domain(domain)
             elif action == "password":
                 services.update_password(domain, request.POST.get("password", ""))
                 notice = "管理员密码已更新"
@@ -84,18 +88,22 @@ def dashboard(request):
             return redirect("tenant_management:dashboard")
         except ValueError as exc:
             error = str(exc)
-        except DatabaseError:
+        except DatabaseError as exc:
             logger.exception("Tenant management operation failed")
-            error = "操作失败，请检查数据库权限和初始化日志后重试"
+            error = "操作失败：" + services.database_error_hint(exc)
     try:
         tenants = services.list_tenants()
+        admins = services.existing_admins()
+        copied_target = services.copied_target()
     except DatabaseError:
         logger.exception("Unable to list tenants")
         tenants = []
+        admins = []
+        copied_target = None
         error = error or "无法读取租户列表，请检查数据库连接及权限"
     return render(request, "tenant_management/dashboard.html", {
         "username": credentials.ADMIN_USERNAME,
-        "tenants": tenants, "error": error, "message": message,
+        "admins": admins, "copied_target": copied_target, "tenants": tenants, "error": error, "message": message,
     })
 
 

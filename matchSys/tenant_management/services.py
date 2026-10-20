@@ -1,15 +1,37 @@
 """Platform operations use dedicated connections, never change business routing."""
 import copy
+import hashlib
 import json
+import logging
 import re
 from contextlib import contextmanager
 
-from django.db import connections
+from django.db import DatabaseError, connections
 from django.db.backends.mysql.base import DatabaseWrapper
 
 PREFIX = 'matchsys_'
 LEGACY_PREFIX = 'matchsys_tenant_'
 MARKER = 'tenant_profile'
+logger = logging.getLogger(__name__)
+
+
+def database_error_hint(exc):
+    code = exc.args[0] if exc.args and isinstance(exc.args[0], int) else None
+    hints = {
+        1044: '数据库账号无权访问源库或目标库',
+        1045: '数据库账号认证失败',
+        1050: '目标表已存在',
+        1054: '表字段与预期不一致',
+        1062: '复制数据存在唯一键冲突',
+        1142: '数据库账号缺少当前操作权限',
+        1146: '所需数据表不存在',
+        1227: '复制数据库对象所需权限不足，请检查 DEFINER 及相关授权',
+        1356: '视图引用或访问权限无效',
+        2006: '数据库连接已断开',
+        2013: '数据库操作期间连接中断',
+    }
+    detail = hints.get(code, '请查看 web 服务日志中的原始数据库异常')
+    return f'MySQL {code}：{detail}' if code else detail
 
 
 class TenantDisabled(ValueError):
@@ -59,12 +81,14 @@ def normalize_domain(value):
     return domain
 
 
+def tenant_label(domain):
+    # Routing uses the company label; suffixes such as .com and .co.jp
+    # intentionally identify the same tenant. Account lookup still uses full email.
+    return normalize_domain(domain).split('.', 1)[0]
+
+
 def schema_name(domain):
-    domain = normalize_domain(domain)
-    if not domain.endswith('.com') or domain.count('.') != 1:
-        raise ValueError('邮箱域名必须为 XXXX.com')
-    suffix = domain[:-4]
-    name = PREFIX + suffix
+    name = PREFIX + tenant_label(domain)
     if len(name) > 64:
         raise ValueError('邮箱域名过长，生成的 Schema 名称不能超过 64 个字符')
     return name
@@ -121,32 +145,33 @@ def validate_password(password):
         raise ValueError('管理员密码不能为空，且不能超过 255 个字符')
 
 
-def create_tenant(company_name, domain, password):
+def validate_tenant(company_name, domain):
     company_name = company_name.strip()
     if not company_name or len(company_name) > 100:
         raise ValueError('公司名不能为空，且不能超过 100 个字符')
     domain = normalize_domain(domain)
-    name = schema_name(domain)
+    return company_name, domain, schema_name(domain)
+
+
+def create_schema(cursor, name):
+    # Existing schemas must never be reused or overwritten.
+    cursor.execute(f'CREATE DATABASE {quote(name)} CHARACTER SET utf8mb4')
+
+
+def create_tenant(company_name, domain, password):
+    company_name, domain, name = validate_tenant(company_name, domain)
     validate_password(password)
     if len('admin@' + domain) > 100:
         raise ValueError('管理员邮箱超过现有账号字段长度限制')
-    if any(item['email_domain'].lower() == domain for item in list_tenants()):
-        raise ValueError('该邮箱域名已经属于一个租户')
+    if any(item['managed'] and tenant_label(item['email_domain']) == tenant_label(domain) for item in list_tenants()):
+        raise ValueError('该公司域名标识已经属于一个租户（域名后缀不区分）')
     source = connections['default'].settings_dict['NAME']
     with database() as db, db.cursor() as cursor:
         # No IF NOT EXISTS: a concurrent create must fail rather than overwrite.
-        cursor.execute(f'CREATE DATABASE {quote(name)} CHARACTER SET utf8mb4')
+        create_schema(cursor, name)
     try:
         with database(name) as db, db.cursor() as cursor:
-            cursor.execute('SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA=%s AND TABLE_TYPE=%s', [source, 'BASE TABLE'])
-            tables = [row[0] for row in cursor.fetchall() if row[0] != MARKER]
-            cursor.execute('SET FOREIGN_KEY_CHECKS=0')
-            for table in tables:
-                cursor.execute(f'SHOW CREATE TABLE {quote(source)}.{quote(table)}')
-                ddl = cursor.fetchone()[1].replace(f'{quote(source)}.', f'{quote(name)}.')
-                ddl = re.sub(r' AUTO_INCREMENT=\d+', '', ddl)
-                cursor.execute(ddl)
-            cursor.execute('SET FOREIGN_KEY_CHECKS=1')
+            copy_table_structure(cursor, source, name)
             # Only reusable navigation is copied; no customer business data.
             cursor.execute(f'INSERT INTO sys_menu SELECT * FROM {quote(source)}.sys_menu WHERE deleted_at IS NULL')
             cursor.execute("INSERT INTO sys_role (id, role_name, description, menu_list, created_at, updated_at) VALUES (999, '管理员', '公司管理员', '*', NOW(), NOW())")
@@ -178,7 +203,7 @@ def managed_schema(domain):
     with database(name) as db, db.cursor() as cursor:
         cursor.execute(f'SELECT email_domain FROM {quote(MARKER)} WHERE id=1')
         row = cursor.fetchone()
-        if not row or row[0] != domain:
+        if not row or tenant_label(row[0]) != tenant_label(domain):
             raise ValueError('租户信息不匹配')
     return name
 
@@ -197,3 +222,132 @@ def delete_tenant(domain):
     name = managed_schema(domain)
     with database() as db, db.cursor() as cursor:
         cursor.execute(f'DROP DATABASE {quote(name)}')
+
+
+def copy_table_structure(cursor, source, target):
+    cursor.execute('SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA=%s AND TABLE_TYPE=%s', [source, 'BASE TABLE'])
+    tables = [row[0] for row in cursor.fetchall() if row[0] != MARKER]
+    cursor.execute('SET FOREIGN_KEY_CHECKS=0')
+    try:
+        for table in tables:
+            cursor.execute(f'SHOW CREATE TABLE {quote(source)}.{quote(table)}')
+            ddl = cursor.fetchone()[1].replace(f'{quote(source)}.', f'{quote(target)}.')
+            ddl = re.sub(r' AUTO_INCREMENT=\d+', '', ddl)
+            cursor.execute(ddl)
+    finally:
+        cursor.execute('SET FOREIGN_KEY_CHECKS=1')
+    return tables
+
+
+def existing_admins():
+    with database() as db, db.cursor() as cursor:
+        cursor.execute("SELECT DISTINCT u.employee_id, u.employee_name, u.user_name FROM user_login u INNER JOIN employee e ON e.id=u.employee_id WHERE u.deleted_at IS NULL AND e.deleted_at IS NULL AND u.role_id=999 ORDER BY u.employee_id")
+        return [{'id': row[0], 'name': row[1], 'account': row[2]} for row in cursor.fetchall()]
+
+
+def copied_target():
+    source = connections['default'].settings_dict['NAME']
+    with database() as db, db.cursor() as cursor:
+        cursor.execute('SELECT TABLE_SCHEMA FROM information_schema.COLUMNS WHERE TABLE_NAME=%s AND COLUMN_NAME=%s', [MARKER, 'source_schema'])
+        for (name,) in cursor.fetchall():
+            if not name.startswith(PREFIX):
+                continue
+            cursor.execute(f'SELECT 1 FROM {quote(name)}.{quote(MARKER)} WHERE id=1 AND source_schema=%s', [source])
+            if cursor.fetchone():
+                return name
+    return None
+
+
+def import_tenant(company_name, domain, admin_employee_id):
+    company_name, domain, target = validate_tenant(company_name, domain)
+    source = connections['default'].settings_dict['NAME']
+    try:
+        admin_employee_id = int(admin_employee_id)
+    except (TypeError, ValueError):
+        raise ValueError('请选择现有管理员')
+    with database() as source_db, source_db.cursor() as source_cursor:
+        # The source-scoped lock also serializes imports into different domains.
+        lock = 'tenant_import_' + hashlib.sha256(source.encode()).hexdigest()[:48]
+        source_cursor.execute('SELECT GET_LOCK(%s, 0)', [lock])
+        if source_cursor.fetchone()[0] != 1:
+            raise ValueError('现有业务库正在接入，请勿重复操作')
+        created = False
+        stage = '校验接入信息'
+        try:
+            if copied_target():
+                raise ValueError('现有业务库已完成接入')
+            if any(item['managed'] and tenant_label(item['email_domain']) == tenant_label(domain) for item in list_tenants()):
+                raise ValueError('该公司域名标识已经属于一个租户（域名后缀不区分）')
+            if not any(item['id'] == admin_employee_id for item in existing_admins()):
+                raise ValueError('请选择有效的现有管理员')
+            stage = '创建目标数据库'
+            create_schema(source_cursor, target)
+            created = True
+            with database(target) as db, db.cursor() as cursor:
+                stage = '复制表结构'
+                tables = copy_table_structure(cursor, source, target)
+                cursor.execute('SET FOREIGN_KEY_CHECKS=0')
+                try:
+                    for table in tables:
+                        if table == 'django_session':
+                            continue
+                        stage = f'复制表数据（{table}）'
+                        cursor.execute(f'INSERT INTO {quote(table)} SELECT * FROM {quote(source)}.{quote(table)}')
+                finally:
+                    cursor.execute('SET FOREIGN_KEY_CHECKS=1')
+                stage = '复制存储过程及函数'
+                # Routines precede views; triggers follow inserts to avoid firing on copied rows.
+                cursor.execute('SELECT ROUTINE_NAME, ROUTINE_TYPE FROM information_schema.ROUTINES WHERE ROUTINE_SCHEMA=%s', [source])
+                routines = cursor.fetchall()
+                for routine, kind in routines:
+                    cursor.execute(f'SHOW CREATE {kind} {quote(source)}.{quote(routine)}')
+                    ddl = cursor.fetchone()[2]
+                    cursor.execute(ddl.replace(f'{quote(source)}.', f'{quote(target)}.'))
+                stage = '复制视图'
+                cursor.execute('SELECT TABLE_NAME FROM information_schema.VIEWS WHERE TABLE_SCHEMA=%s', [source])
+                pending = [row[0] for row in cursor.fetchall()]
+                while pending:
+                    remaining = []
+                    last_error = None
+                    for view in pending:
+                        cursor.execute(f'SHOW CREATE VIEW {quote(source)}.{quote(view)}')
+                        ddl = cursor.fetchone()[1].replace(f'{quote(source)}.', f'{quote(target)}.')
+                        try:
+                            cursor.execute(ddl)
+                        except DatabaseError as exc:
+                            last_error = exc
+                            remaining.append(view)
+                    if len(remaining) == len(pending):
+                        raise last_error
+                    pending = remaining
+                stage = '复制触发器'
+                cursor.execute('SELECT TRIGGER_NAME FROM information_schema.TRIGGERS WHERE TRIGGER_SCHEMA=%s', [source])
+                triggers = cursor.fetchall()
+                for (trigger,) in triggers:
+                    cursor.execute(f'SHOW CREATE TRIGGER {quote(source)}.{quote(trigger)}')
+                    ddl = cursor.fetchone()[2]
+                    cursor.execute(ddl.replace(f'{quote(source)}.', f'{quote(target)}.'))
+                stage = '登记并启用租户'
+                cursor.execute(f'CREATE TABLE {quote(MARKER)} (id INT PRIMARY KEY, company_name VARCHAR(100) NOT NULL, email_domain VARCHAR(253) NOT NULL, admin_employee_id BIGINT NOT NULL, enabled BOOLEAN NOT NULL DEFAULT TRUE, source_schema VARCHAR(64) NOT NULL)')
+                cursor.execute(f'INSERT INTO {quote(MARKER)} (id, company_name, email_domain, admin_employee_id, source_schema) VALUES (1, %s, %s, %s, %s)', [company_name, domain, admin_employee_id, source])
+        except Exception as exc:
+            logger.exception('Tenant import failed: source=%s target=%s stage=%s', source, target, stage)
+            cleanup_failed = False
+            if created:
+                try:
+                    source_cursor.execute(f'DROP DATABASE {quote(target)}')
+                except DatabaseError:
+                    cleanup_failed = True
+                    logger.exception('Unable to remove incomplete tenant schema: %s', target)
+            if isinstance(exc, DatabaseError):
+                cleanup = '；目标库清理失败，请运维确认后再重试' if cleanup_failed else ''
+                raise ValueError(f'接入失败：{stage}。{database_error_hint(exc)}{cleanup}') from exc
+            if cleanup_failed:
+                raise ValueError('接入失败且目标库清理失败，请运维查看日志并清理后再重试') from exc
+            raise
+        finally:
+            try:
+                source_cursor.execute('SELECT RELEASE_LOCK(%s)', [lock])
+            except DatabaseError:
+                logger.exception('Unable to release tenant import lock: %s', lock)
+    return target

@@ -49,7 +49,7 @@
                 {% endif %}
             </form>
             <button type="button" class="action danger delete-button" data-domain="{{ tenant.email_domain }}" data-company="{{ tenant.company_name }}">删除</button>
-            {% else %}<span>现有业务库，待接入</span>{% endif %}
+            {% else %}{% if copied_target %}<span>已复制到 {{ copied_target }}</span>{% else %}<span>现有业务库，待接入</span><button type="button" class="action import-button" data-company="{{ tenant.company_name }}">接入</button>{% endif %}{% endif %}
         </td></tr>
         {% empty %}<tr><td class="empty" colspan="3">暂无租户</td></tr>{% endfor %}
         </tbody>
@@ -64,6 +64,18 @@
         <label for="admin-password">管理员密码</label><input id="admin-password" name="password" type="password" autocomplete="new-password" maxlength="255" required>
         <p>初始管理员账号：admin@邮箱域名</p>
         <div class="dialog-actions"><button class="secondary cancel" type="button">取消</button><button type="submit">创建租户</button></div>
+    </form>
+</dialog>
+<dialog id="import-dialog" aria-labelledby="import-title">
+    <h2 id="import-title">接入现有业务库</h2>
+    <p>完整复制到新租户库，旧库保留。请先由运维停止业务写入及定时任务。复制成功后立即启用，原登录会话不复制。</p>
+    <form method="post">{% csrf_token %}<input type="hidden" name="action" value="import">
+        <label for="import-company">公司名</label><input id="import-company" name="company_name" maxlength="100" required>
+        <label for="import-domain">邮箱域名</label>
+        <div class="domain-input"><span>@</span><input id="import-domain" name="email_domain_label" placeholder="XXXX" maxlength="63" pattern="[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?" required><span>.com</span></div>
+        <label for="import-admin">现有管理员</label><select id="import-admin" name="admin_employee_id" required><option value="">请选择</option>{% for admin in admins %}<option value="{{ admin.id }}">{{ admin.name }}（{{ admin.account }}）</option>{% endfor %}</select>
+        <p>保留管理员账号及密码；非企业邮箱账号需由运维调整。</p>
+        <div class="dialog-actions"><button class="secondary cancel" type="button">取消</button><button type="submit">开始接入</button></div>
     </form>
 </dialog>
 <dialog id="password-dialog" aria-labelledby="password-title">
@@ -83,6 +95,10 @@
 </dialog>
 <script>
     const openDialog = (id) => { const dialog = document.getElementById(id); dialog.querySelector('form').reset(); dialog.showModal(); return dialog; };
+    document.querySelectorAll('.import-button').forEach(button => button.addEventListener('click', () => {
+        const dialog = openDialog('import-dialog');
+        dialog.querySelector('[name=company_name]').value = button.dataset.company;
+    }));
     document.getElementById('create-button').addEventListener('click', () => openDialog('create-dialog'));
     document.querySelectorAll('.password-button').forEach(button => button.addEventListener('click', () => {
         const dialog = openDialog('password-dialog');

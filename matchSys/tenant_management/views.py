@@ -60,11 +60,6 @@ def dashboard(request):
             action = request.POST.get("action")
             domain = request.POST.get("email_domain", "")
             if action in {"create", "import"}:
-                if "email_domain_label" in request.POST:
-                    label = request.POST.get("email_domain_label", "").strip()
-                    if not label or "." in label or "@" in label:
-                        raise ValueError("请只填写邮箱域名中间部分，例如 XXXX，不需要 @ 或 .com")
-                    domain = label + ".com"
                 if action == "import":
                     target = services.import_tenant(request.POST.get("company_name", ""), domain, request.POST.get("admin_employee_id"))
                     notice = "复制完成，租户已启用：" + target

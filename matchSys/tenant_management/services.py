@@ -278,8 +278,14 @@ def import_tenant(company_name, domain, admin_employee_id):
                 raise ValueError('现有业务库已完成接入')
             if any(item['managed'] and tenant_label(item['email_domain']) == tenant_label(domain) for item in list_tenants()):
                 raise ValueError('该公司域名标识已经属于一个租户（域名后缀不区分）')
-            if not any(item['id'] == admin_employee_id for item in existing_admins()):
+            admin = next((item for item in existing_admins() if item['id'] == admin_employee_id), None)
+            if admin is None:
                 raise ValueError('请选择有效的现有管理员')
+            account = admin['account'] or ''
+            if '@' not in account or not account.rsplit('@', 1)[0]:
+                raise ValueError('所选管理员账号必须为完整邮箱，请先调整原账号')
+            if normalize_domain(account.rsplit('@', 1)[1]) != domain:
+                raise ValueError('邮箱域名必须与所选管理员账号的完整邮箱域名一致')
             stage = '创建目标数据库'
             create_schema(source_cursor, target)
             created = True

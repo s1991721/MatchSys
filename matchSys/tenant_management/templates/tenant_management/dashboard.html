@@ -60,7 +60,7 @@
     <form method="post">{% csrf_token %}<input type="hidden" name="action" value="create">
         <label for="company-name">公司名</label><input id="company-name" name="company_name" maxlength="100" required>
         <label for="email-domain">邮箱域名</label>
-        <div class="domain-input"><span>@</span><input id="email-domain" name="email_domain_label" placeholder="XXXX" maxlength="63" autocapitalize="none" pattern="[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?" title="只填写中间部分，例如 XXXX，不需要 @ 或 .com" required><span>.com</span></div>
+        <div class="domain-input"><span>@</span><input id="email-domain" name="email_domain" placeholder="例如 aomera.co.jp" maxlength="253" autocapitalize="none" title="填写完整邮箱域名，例如 aomera.com 或 aomera.co.jp，不需要 @" required></div>
         <label for="admin-password">管理员密码</label><input id="admin-password" name="password" type="password" autocomplete="new-password" maxlength="255" required>
         <p>初始管理员账号：admin@邮箱域名</p>
         <div class="dialog-actions"><button class="secondary cancel" type="button">取消</button><button type="submit">创建租户</button></div>
@@ -72,9 +72,9 @@
     <form method="post">{% csrf_token %}<input type="hidden" name="action" value="import">
         <label for="import-company">公司名</label><input id="import-company" name="company_name" maxlength="100" required>
         <label for="import-domain">邮箱域名</label>
-        <div class="domain-input"><span>@</span><input id="import-domain" name="email_domain_label" placeholder="XXXX" maxlength="63" pattern="[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?" required><span>.com</span></div>
+        <div class="domain-input"><span>@</span><input id="import-domain" name="email_domain" placeholder="例如 aomera.co.jp" maxlength="253" autocapitalize="none" title="填写完整邮箱域名，例如 aomera.com 或 aomera.co.jp，不需要 @" required></div>
         <label for="import-admin">现有管理员</label><select id="import-admin" name="admin_employee_id" required><option value="">请选择</option>{% for admin in admins %}<option value="{{ admin.id }}">{{ admin.name }}（{{ admin.account }}）</option>{% endfor %}</select>
-        <p>保留管理员账号及密码；非企业邮箱账号需由运维调整。</p>
+        <p>保留管理员账号及密码；填写的完整域名必须与所选管理员账号的邮箱域名一致。</p>
         <div class="dialog-actions"><button class="secondary cancel" type="button">取消</button><button type="submit">开始接入</button></div>
     </form>
 </dialog>

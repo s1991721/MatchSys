@@ -63,7 +63,7 @@ MIDDLEWARE = [
     "corsheaders.middleware.CorsMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "project.tenant_middleware.TenantRoutingMiddleware",
-    "django.contrib.sessions.middleware.SessionMiddleware",
+    "project.session_middleware.PublicCaseCsvSessionMiddleware",
     "project.tenant_middleware.TenantSessionBindingMiddleware",
     "tenant_management.middleware.PlatformSessionMiddleware",
     "project.middleware.SessionLoginRequiredMiddleware",

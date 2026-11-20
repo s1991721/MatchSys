@@ -26,8 +26,8 @@ docker network connect matchsys-net matchsys-mysql-test
 docker network connect matchsys-net matchsys-test
 ------------------------------------------------ Django 镜像
 
-docker buildx build -f matchSys/Dockerfile --platform linux/amd64,linux/arm64 --no-cache -t jef4267/matchsys-web:3.2 --push .
-docker build -f matchSys/Dockerfile --no-cache -t jef4267/matchsys-web:3.2 .
+docker buildx build -f matchSys/Dockerfile --platform linux/amd64,linux/arm64 --no-cache -t jef4267/matchsys-web:3.3 --push .
+docker build -f matchSys/Dockerfile --no-cache -t jef4267/matchsys-web:3.3 .
 
 docker run --name matchsys-test \
   -p 8000:8000 \
@@ -51,10 +51,10 @@ docker push jef4267/matchsys-nginx:3.1
 
 ------------------------------------------------ nginx 镜像
 
-docker buildx build -f nginx/Dockerfile --platform linux/amd64,linux/arm64 --no-cache -f nginx/Dockerfile -t jef4267/matchsys-nginx:3.4 --push .
-docker build -f nginx/Dockerfile --no-cache -t jef4267/matchsys-nginx:3.4 .
+docker buildx build -f nginx/Dockerfile --platform linux/amd64,linux/arm64 --no-cache -f nginx/Dockerfile -t jef4267/matchsys-nginx:3.5 --push .
+docker build -f nginx/Dockerfile --no-cache -t jef4267/matchsys-nginx:3.5 .
 
-docker run --name matchsys-nginx -p 80:80 jef4267/matchsys-nginx:3.4
+docker run --name matchsys-nginx -p 80:80 jef4267/matchsys-nginx:3.5
 
 ------------------------------------------------ 服务器部署使用
 docker compose down
@@ -94,3 +94,4 @@ v3.1 官网SEO
 v3.2 研修・Academy
 v3.3 AI面接官 强制刷新nginx缓存、ipad适配、案件列表日期提醒、LINE群组案件提醒
 v3.4 面试&评价、matchSys多租户   nginx3.4  web3.2   ai1.1  db3.4
+v3.5 主页mail修改、案件一览（不适用租户、LINE账号修改） web3.3 nginx3.5

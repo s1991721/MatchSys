@@ -15,12 +15,26 @@ from tenant_management.services import managed_schema, normalize_domain, require
 logger = logging.getLogger(__name__)
 
 
+def _is_public_case_exhibit_request(request):
+    # The AOMERA exhibit reads the fixed upload/case_exhibits.csv publication,
+    # independently of the visitor's tenant. The management API stays protected.
+    return request.method == 'GET' and request.path in {
+        '/case_exhibit.html',
+        '/api/case-exhibits.csv',
+    }
+
+
 class TenantRoutingMiddleware:
     """Runs outside SessionMiddleware so DB sessions also use the tenant schema."""
     def __init__(self, get_response):
         self.get_response = get_response
 
     def __call__(self, request):
+        if _is_public_case_exhibit_request(request):
+            request.tenant_domain = None
+            request.tenant_task = False
+            with tenant_context(None, '!'):
+                return self.get_response(request)
         domain = None
         schema = None
         task = False
@@ -83,6 +97,8 @@ class TenantSessionBindingMiddleware:
         self.get_response = get_response
 
     def __call__(self, request):
+        if _is_public_case_exhibit_request(request):
+            return self.get_response(request)
         if (request.path.startswith('/api/') and request.path != '/api/login'
                 and not request.path.startswith('/api/line/webhook')
                 and not getattr(request, 'tenant_task', False)):

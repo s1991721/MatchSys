@@ -793,7 +793,7 @@
 
             const time = document.createElement('div');
             time.className = 'item-time';
-            time.textContent = window.formatDate(item.date);
+            time.textContent = window.formatMonthDayTime(item.date, '');
 
             const feedbackControl = document.createElement('div');
             feedbackControl.className = `mail-feedback-control${openFeedbackId === String(itemId) ? ' is-open' : ''}`;

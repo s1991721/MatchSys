@@ -413,7 +413,7 @@ def predict_subjects(model_path: str, subjects: List[str]) -> pd.DataFrame:
 @lru_cache(maxsize=4)
 def load_artifact_cached() -> dict:
     base_dir = Path(__file__).resolve().parent
-    model_path = base_dir / "email_title_classifier_two_stage_v1.joblib"
+    model_path = base_dir / "email_title_classifier_two_stage_v2.joblib"
     return load_artifact(str(model_path))
 
 

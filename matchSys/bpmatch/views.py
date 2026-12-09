@@ -1,6 +1,7 @@
 from project.tenancy import tenant_target
 import csv
 import json
+import logging
 import os
 import threading
 from datetime import timedelta
@@ -440,26 +441,42 @@ def wrong_mail_info_api(request):
 
     correct_label = payload.get("correct_label")
 
-    source_obj, label_error = _get_wrong_mail_source(mail_id, wrong_label)
-    if label_error:
-        return label_error
-
-    if source_obj is None:
+    source_model = MailProjectInfo if wrong_label == 0 else MailTechnicianInfo
+    source = source_model.objects.select_for_update().filter(id=mail_id).first()
+    if source is None:
         return api_error(ErrorCode.MATCH_MAIL_NOT_FOUND)
 
-    defaults = _build_wrong_mail_defaults(
-        source_obj,
-        wrong_label=wrong_label,
-        wrong_type=1,
-        correct_label=correct_label,
-    )
-
     with transaction.atomic():
+
+        fields = {
+            name: getattr(source, name)
+            for name in ("id", "title", "address", "cc", "body", "files", "date", "remark")
+        }
+        if correct_label != -1:
+            try:
+                if correct_label == 0:
+                    result = llmsTool.qiuren_detail_analysis(source.body)
+                else:
+                    result = llmsTool.qiuanjian_detail_analysis(source.body)
+                detail = json.loads(result)
+                fields.update(
+                    country=detail["country"],
+                    skills=",".join(detail["skills"]),
+                    price=detail["price"],
+                )
+            except Exception:
+                logging.getLogger(__name__).exception("Mail reclassification analysis failed id=%s", mail_id)
+                return api_error(ErrorCode.EXTERNAL_LLM)
+
         WrongMailInfo.objects.update_or_create(
             id=mail_id,
-            defaults=defaults,
+            defaults=_build_wrong_mail_defaults(source, wrong_label, 1, correct_label),
         )
-        source_obj.delete()
+        if correct_label == 0:
+            MailProjectInfo.objects.create(**fields)
+        elif correct_label == 1:
+            MailTechnicianInfo.objects.create(**fields)
+        source.delete()
 
     return api_success()
 

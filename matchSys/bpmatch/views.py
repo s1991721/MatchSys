@@ -442,11 +442,11 @@ def wrong_mail_info_api(request):
     correct_label = payload.get("correct_label")
 
     source_model = MailProjectInfo if wrong_label == 0 else MailTechnicianInfo
-    source = source_model.objects.select_for_update().filter(id=mail_id).first()
-    if source is None:
-        return api_error(ErrorCode.MATCH_MAIL_NOT_FOUND)
 
     with transaction.atomic():
+        source = source_model.objects.select_for_update().filter(id=mail_id).first()
+        if source is None:
+            return api_error(ErrorCode.MATCH_MAIL_NOT_FOUND)
 
         fields = {
             name: getattr(source, name)

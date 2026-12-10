@@ -11,7 +11,7 @@
     <title data-i18n="menu.3.name">社内 Match</title>
 </head>
 <body>
-<div class="page page-wide c-stack match-page">
+<div class="page page-wide c-stack match-page internal-match-page">
     <div class="c-page-head-grid">
         <div class="c-page-head-spacer" aria-hidden="true"></div>
         <div class="c-switch-wrap order-page">
@@ -28,7 +28,7 @@
     </div>
 
     <div class="content-grid">
-        <div class="match-sticky-column">
+        <div class="match-input-column">
             <section class="c-card c-card-pad match-view" data-view="people">
                 <h2 class="title c-panel-title" data-i18n="match.form.people_title">技术者信息</h2>
                 <div class="form-grid form-grid-spaced">
@@ -45,12 +45,12 @@
                         <input id="age" type="number" placeholder="例如：32"
                                data-i18n-placeholder="common.field.age_placeholder">
                     </div>
-                    <div class="form-field">
+                    <div class="form-field full">
                         <label for="price" data-i18n="common.field.amount">金额</label>
                         <input id="price" type="number" min="0" step="0.01" placeholder="例如：50000"
                                data-i18n-placeholder="common.field.amount_placeholder">
                     </div>
-                    <div class="form-field">
+                    <div class="form-field full">
                         <label for="resume-file" data-i18n="match.form.resume">技术者简历</label>
                         <input id="resume-file" type="file" name="ssFile"
                                accept=".pdf,.doc,.docx,.jpg,.png,.jpeg,.xls,.xlsx"/>
@@ -97,85 +97,79 @@
             </section>
         </div>
 
-        <section class="c-card c-card-pad">
-            <div class="c-stack">
-                <div>
-                    <div class="title c-panel-title match-result-list-header">
-                        <h2 id="list-title" data-i18n="match.jobs">案件列表</h2>
-                        <label class="match-result-select-all" for="result-select-all">
-                            <input id="result-select-all" type="checkbox">
-                            <span data-i18n="match.select_all_results">全选</span>
+        <section class="c-card c-card-pad match-detail-panel">
+            <div class="title c-panel-title detail-title-row">
+                <span id="detail-title" data-i18n="match.case_detail">案件详情</span>
+                <div class="mail-feedback-control detail-feedback-control" id="detail-feedback-control">
+                    <button class="mail-feedback-btn" type="button" id="detail-feedback-btn"
+                            data-detail-feedback-toggle="1" data-i18n-title="match.feedback.trigger"
+                            data-i18n-aria="match.feedback.trigger" title="提交错误" aria-label="提交错误">
+                        !
+                    </button>
+                    <div class="mail-feedback-popover" id="detail-feedback-popover">
+                        <div class="mail-feedback-title" data-i18n="match.detail_feedback.title">识别内容错误</div>
+                        <label class="mail-feedback-option">
+                            <input type="radio" name="detail-feedback-category" value="keyword_missing">
+                            <span data-i18n="match.detail_feedback.option.keyword_missing">识别关键词缺失</span>
                         </label>
-                        <span id="result-selected-count" class="match-result-selected-count"></span>
-                    </div>
-                    <div class="filters c-filter-grid">
-                        <div class="filter-group c-filter-group">
-                            <span class="filter-label c-filter-label" data-i18n="common.field.time">时间</span>
-                            <div class="chip-row c-chip-row">
-                                <button class="chip c-chip active" data-range="all" type="button"
-                                        data-i18n="common.all">全部
-                                </button>
-                                <button class="chip c-chip" data-range="today" type="button"
-                                        data-i18n="common.range.today">今天
-                                </button>
-                                <button class="chip c-chip" data-range="yesterday" type="button"
-                                        data-i18n="common.range.yesterday">昨天
-                                </button>
-                            </div>
+                        <label class="mail-feedback-option">
+                            <input type="radio" name="detail-feedback-category" value="country_wrong">
+                            <span data-i18n="match.detail_feedback.option.country_wrong">识别国籍错误</span>
+                        </label>
+                        <div class="mail-feedback-actions">
+                            <button class="c-btn c-btn-ghost c-btn-sm" type="button" data-detail-feedback-cancel="1"
+                                    data-i18n="common.cancel">取消</button>
+                            <button class="c-btn c-btn-primary c-btn-sm" type="button"
+                                    data-detail-feedback-submit="1" data-i18n="match.feedback.submit">提交</button>
                         </div>
-                        <div class="filter-group c-filter-group sender-group">
-                            <span class="filter-label c-filter-label" data-i18n="match.sender">发件人</span>
-                            <input id="sender-input" class="input c-input" type="search" placeholder="搜索发件人"
-                                   data-i18n-placeholder="match.sender_placeholder">
-                        </div>
-                    </div>
-                    <ul id="case-list" class="list c-list match-list">
-                    </ul>
-                </div>
-
-                <div>
-                    <div class="title c-panel-title detail-title-row">
-                        <span id="detail-title" data-i18n="match.case_detail">案件详情</span>
-                        <div class="mail-feedback-control detail-feedback-control" id="detail-feedback-control">
-                            <button class="mail-feedback-btn" type="button" id="detail-feedback-btn"
-                                    data-detail-feedback-toggle="1" data-i18n-title="match.feedback.trigger"
-                                    data-i18n-aria="match.feedback.trigger" title="提交错误" aria-label="提交错误">
-                                !
-                            </button>
-                            <div class="mail-feedback-popover" id="detail-feedback-popover">
-                                <div class="mail-feedback-title" data-i18n="match.detail_feedback.title">识别内容错误</div>
-                                <label class="mail-feedback-option">
-                                    <input type="radio" name="detail-feedback-category" value="keyword_missing">
-                                    <span data-i18n="match.detail_feedback.option.keyword_missing">识别关键词缺失</span>
-                                </label>
-                                <label class="mail-feedback-option">
-                                    <input type="radio" name="detail-feedback-category" value="country_wrong">
-                                    <span data-i18n="match.detail_feedback.option.country_wrong">识别国籍错误</span>
-                                </label>
-                                <div class="mail-feedback-actions">
-                                    <button class="c-btn c-btn-ghost c-btn-sm" type="button" data-detail-feedback-cancel="1"
-                                            data-i18n="common.cancel">取消</button>
-                                    <button class="c-btn c-btn-primary c-btn-sm" type="button"
-                                            data-detail-feedback-submit="1" data-i18n="match.feedback.submit">提交</button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div id="case-detail" class="detail">
-                        这是案件1的详细说明……ABCDEFG1234567890不想超出屏幕会自动换行。
-                    </div>
-                    <div class="c-page-subtitle songxinhistory-section-title"
-                         data-i18n="songxinhistory.detail.attachments">附件
-                    </div>
-                    <div id="detail-attachments" class="c-chip-row songxinhistory-attachments">
-                        <div class="songxin-empty-tip" data-i18n="common.empty.attachments">暂无附件</div>
-                    </div>
-                    <div class="detail-actions">
-                        <button class="c-btn c-btn-primary" type="button" id="send-btn" data-i18n="match.send">送信
-                        </button>
                     </div>
                 </div>
             </div>
+            <div id="case-detail" class="detail">
+                这是案件1的详细说明……ABCDEFG1234567890不想超出屏幕会自动换行。
+            </div>
+            <div class="detail-actions match-detail-footer">
+                <div class="c-page-subtitle" data-i18n="songxinhistory.detail.attachments">附件</div>
+                <div id="detail-attachments" class="c-chip-row songxinhistory-attachments">
+                    <div class="songxin-empty-tip" data-i18n="common.empty.attachments">暂无附件</div>
+                </div>
+                <button class="c-btn c-btn-primary" type="button" id="send-btn" data-i18n="match.send">送信
+                </button>
+            </div>
+        </section>
+
+        <section class="c-card c-card-pad match-results-panel">
+            <div class="title c-panel-title match-result-list-header">
+                <h2 id="list-title" data-i18n="match.jobs">案件列表</h2>
+                <label class="match-result-select-all" for="result-select-all">
+                    <input id="result-select-all" type="checkbox">
+                    <span data-i18n="match.select_all_results">全选</span>
+                </label>
+                <span id="result-selected-count" class="match-result-selected-count"></span>
+            </div>
+            <div class="filters c-filter-grid">
+                <div class="filter-group c-filter-group">
+                    <span class="filter-label c-filter-label" data-i18n="common.field.time">时间</span>
+                    <div class="chip-row c-chip-row">
+                        <button class="chip c-chip active" data-range="all" type="button"
+                                data-i18n="common.all">全部
+                        </button>
+                        <button class="chip c-chip" data-range="today" type="button"
+                                data-i18n="common.range.today">今天
+                        </button>
+                        <button class="chip c-chip" data-range="yesterday" type="button"
+                                data-i18n="common.range.yesterday">昨天
+                        </button>
+                    </div>
+                </div>
+                <div class="filter-group c-filter-group sender-group">
+                    <span class="filter-label c-filter-label" data-i18n="match.sender">发件人</span>
+                    <input id="sender-input" class="input c-input" type="search" placeholder="搜索发件人"
+                           data-i18n-placeholder="match.sender_placeholder">
+                </div>
+            </div>
+            <ul id="case-list" class="list c-list match-list">
+            </ul>
         </section>
     </div>
 </div>

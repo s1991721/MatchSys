@@ -4012,6 +4012,102 @@ svg {
 .match-page .c-filter-grid {
   align-items: start;
 }
+body > .internal-match-page {
+  height: 100dvh;
+  min-height: 0;
+}
+.internal-match-page .content-grid {
+  flex: 1;
+  min-height: 0;
+  grid-template-columns: minmax(240px, 0.8fr) minmax(0, 1.4fr) minmax(260px, 0.85fr);
+}
+.internal-match-page .match-input-column,
+.internal-match-page .content-grid > .c-card {
+  min-width: 0;
+  min-height: 0;
+}
+.internal-match-page .match-view,
+.internal-match-page .content-grid > .c-card {
+  display: flex;
+  flex-direction: column;
+}
+.internal-match-page .match-view {
+  height: 100%;
+  min-height: 0;
+}
+.internal-match-page .form-grid,
+.internal-match-page #case-detail,
+.internal-match-page #case-list {
+  flex: 1;
+  min-height: 0;
+  max-height: none;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+}
+.internal-match-page .form-grid {
+  align-content: start;
+}
+.internal-match-page .form-field,
+.internal-match-page .item-main {
+  min-width: 0;
+}
+.internal-match-page .c-panel-title,
+.internal-match-page .c-filter-actions-bar,
+.internal-match-page .filters,
+.internal-match-page .detail-actions {
+  flex-shrink: 0;
+}
+.internal-match-page .match-result-list-header {
+  flex-wrap: wrap;
+}
+.internal-match-page .c-filter-grid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+}
+.internal-match-page .sender-group {
+  flex: 1 1 100px;
+  min-width: 0;
+}
+.internal-match-page .detail-actions.match-detail-footer {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+}
+.internal-match-page #detail-attachments {
+  flex-shrink: 0;
+  min-width: 0;
+  margin: 0;
+  max-height: 80px;
+  overflow-y: auto;
+}
+@media (max-width: 1000px) {
+  body > .internal-match-page {
+    height: auto;
+  }
+  .internal-match-page .content-grid {
+    grid-template-columns: minmax(240px, 0.85fr) minmax(0, 1.4fr);
+  }
+  .internal-match-page .match-view,
+  .internal-match-page .match-detail-panel {
+    height: 70dvh;
+    min-height: 420px;
+  }
+  .internal-match-page .match-results-panel {
+    grid-column: 1 / -1;
+    height: 360px;
+  }
+}
+@media (max-width: 600px) {
+  .internal-match-page .content-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .internal-match-page .match-view {
+    height: auto;
+    min-height: 0;
+  }
+}
 .bpmatch-page .c-filter-grid {
   grid-template-columns: max-content minmax(0, 1fr);
   align-items: end;

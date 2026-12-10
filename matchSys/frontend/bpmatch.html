@@ -10,10 +10,14 @@
     <title data-i18n="menu.2.name">BP Match</title>
 </head>
 <body>
-<div class="page page-wide c-stack match-page bpmatch-page">
-    <!-- 上半部分：列表 -->
-    <div class="c-split-grid-wide">
-        <div class="panel-left c-card c-card-pad">
+<div class="page page-wide match-page bpmatch-page" id="match-workspace" data-view="jobs">
+    <button class="bpmatch-job-toggle" type="button" id="job-list-toggle" hidden
+            aria-controls="job-list-panel" aria-expanded="false"
+            data-i18n-aria="match.expand_jobs" aria-label="展开案件列表">
+        <span aria-hidden="true">›</span>
+        <span class="bpmatch-toggle-label" data-i18n="match.jobs">案件列表</span>
+    </button>
+        <div class="panel-left c-card c-card-pad bpmatch-jobs-panel" id="job-list-panel">
             <div class="panel-title c-panel-title" data-i18n="match.jobs">案件列表</div>
             <div class="filters c-filter-grid">
                 <div class="filter-group c-filter-group">
@@ -27,15 +31,6 @@
                         <button class="chip c-chip active" data-range="today" type="button"
                                 data-i18n="common.range.today">今天
                         </button>
-                    </div>
-                </div>
-                <div class="filter-group c-filter-group price-filter-group">
-                    <span class="filter-label c-filter-label price-filter-spacer" aria-hidden="true">&nbsp;</span>
-                    <div class="strict-price-row">
-                        <label class="strict-price-check" for="strict-price">
-                            <input id="strict-price" type="checkbox" checked>
-                            <span data-i18n="match.strict_price">严格限制单价</span>
-                        </label>
                     </div>
                 </div>
                 <div class="filter-group c-filter-group sender-group">
@@ -59,23 +54,7 @@
             </div>
         </div>
 
-        <div class="panel-right c-card c-card-pad">
-            <div class="panel-title c-panel-title match-person-list-header">
-                <span data-i18n="match.people">技术者列表</span>
-                <label class="match-person-select-all" for="person-select-all">
-                    <input id="person-select-all" type="checkbox">
-                    <span data-i18n="match.select_all_people">全选</span>
-                </label>
-                <span id="person-selected-count" class="match-person-selected-count"></span>
-            </div>
-            <ul class="list c-list c-list-spaced match-list persons" id="person-list">
-            </ul>
-        </div>
-    </div>
-
-    <!-- 下半部分：详情 -->
-    <div class="c-split-grid-wide">
-        <div class="panel-left c-card c-card-pad">
+        <div class="panel-left c-card c-card-pad bpmatch-job-panel" id="job-detail-panel">
             <div class="panel-title detail-title-row">
                 <span data-i18n="match.case_detail">案件详情</span>
                 <div class="mail-feedback-control detail-feedback-control" id="job-detail-feedback-control">
@@ -103,17 +82,22 @@
                     </div>
                 </div>
             </div>
-            <div class="detail detail-text" id="job-detail">
-                这是求人1的详细说明……ABCDEFG1234567890不想超出屏幕想自动换行。
-            </div>
-            <div class="detail-actions-left">
+            <div class="detail detail-text" id="job-detail"></div>
+            <div class="bpmatch-match-controls">
+                <label class="strict-price-check" for="strict-price">
+                    <input id="strict-price" type="checkbox">
+                    <span data-i18n="match.strict_price">严格限制单价</span>
+                </label>
+                <button class="c-btn c-btn-primary" type="button" id="match-btn" disabled data-i18n="match.match_people">
+                    匹配当前案件的技术者
+                </button>
                 <button class="c-btn c-btn-primary" type="button" id="send-bp-btn" data-i18n="match.send_to_bp">
                     给BP提案件
                 </button>
             </div>
         </div>
 
-        <div class="panel-right c-card c-card-pad">
+        <div class="panel-right c-card c-card-pad bpmatch-person-panel" id="person-detail-panel" hidden>
             <div class="panel-title detail-title-row">
                 <span data-i18n="match.person_detail">技术者详情</span>
                 <div class="mail-feedback-control detail-feedback-control" id="person-detail-feedback-control">
@@ -141,22 +125,34 @@
                     </div>
                 </div>
             </div>
-            <div class="detail detail-text" id="person-detail">
-                这是技术者A的详细信息……ABCDEFG1234567890不想超出屏幕想自动换行。
-            </div>
+            <div class="detail detail-text" id="person-detail"></div>
             <div class="c-page-subtitle songxinhistory-section-title" data-i18n="songxinhistory.detail.attachments">
                 附件
             </div>
             <div id="person-attachments" class="c-chip-row songxinhistory-attachments">
                 <div class="songxin-empty-tip" data-i18n="common.empty.attachments">暂无附件</div>
             </div>
+
+        </div>
+
+        <div class="panel-right c-card c-card-pad bpmatch-people-panel" id="person-list-panel" hidden>
+            <div class="panel-title c-panel-title match-person-list-header">
+                <span data-i18n="match.people">技术者列表</span>
+                <label class="match-person-select-all" for="person-select-all">
+                    <input id="person-select-all" type="checkbox">
+                    <span data-i18n="match.select_all_people">全选</span>
+                </label>
+                <span id="person-selected-count" class="match-person-selected-count"></span>
+            </div>
+            <ul class="list c-list c-list-spaced match-list persons" id="person-list">
+            </ul>
             <div class="detail-actions">
                 <button class="c-btn c-btn-primary" type="button" id="send-btn" data-i18n="match.send_to_tech">
                     给技术者提案件
                 </button>
             </div>
         </div>
-    </div>
+
 </div>
 
 <script src="i18n.js"></script>
@@ -191,6 +187,13 @@
     const pageSummary = document.getElementById('page-summary');
     const sendBtn = document.getElementById('send-btn');
     const sendBpBtn = document.getElementById('send-bp-btn');
+    const workspace = document.getElementById('match-workspace');
+    const jobListPanel = document.getElementById('job-list-panel');
+    const jobDetailPanel = document.getElementById('job-detail-panel');
+    const personListPanel = document.getElementById('person-list-panel');
+    const personDetailPanel = document.getElementById('person-detail-panel');
+    const jobListToggle = document.getElementById('job-list-toggle');
+    const matchBtn = document.getElementById('match-btn');
 
     let activeJobDetail = '';
     let activeJobId = '';
@@ -286,7 +289,7 @@
 
     strictPrice.addEventListener('change', () => {
         const activeItem = jobList.querySelector('.item.active');
-        if (activeItem) selectJobItem(activeItem);
+        if (activeItem && ['matching', 'comparing'].includes(workspace.dataset.view)) matchCurrentJob();
     });
 
     const rerenderJobList = () => {
@@ -305,12 +308,9 @@
         if (removedActive) {
             activeJobId = '';
             activeJobDetail = '';
-            activeMatchedSkills = [];
             openJobFeedbackId = '';
-            openPersonFeedbackId = '';
-            currentPersonItems = [];
-            activePersonId = '';
-            renderPersonList([]);
+            clearMatch();
+            setMatchView(workspace.dataset.view === 'jobs' ? 'jobs' : 'switching');
             renderJobList(currentJobItems, {preserveSelection: true});
         } else {
             renderJobList(currentJobItems, {preserveSelection: true});
@@ -580,21 +580,21 @@
             empty.textContent = t("match.empty_people");
             personList.appendChild(empty);
             activePersonId = '';
+            activeMatchedSkills = [];
             currentPersonItems = [];
             renderDetail(personDetail, t("match.empty_person_detail"));
             renderPersonAttachments([]);
             renderDetail(jobDetail, activeJobDetail, activeMatchedSkills);
             updateDetailFeedbackStates();
             clearPersonSelection();
+            if (workspace.dataset.view === 'comparing') setMatchView('matching');
             return;
         }
 
-        items.forEach((item, index) => {
+        items.forEach((item) => {
             const li = document.createElement('li');
             const personId = item.id || '';
-            const isActive = preserveSelection
-                ? String(personId) === String(activePersonId)
-                : index === 0;
+            const isActive = preserveSelection && String(personId) === String(activePersonId);
             li.className = 'item' + (isActive ? ' active' : '');
             const detail = item.body || '';
             li.dataset.detail = detail;
@@ -668,9 +668,7 @@
             personList.appendChild(li);
         });
 
-        const activeItem = preserveSelection && activePersonId
-            ? Array.from(personList.querySelectorAll('.item')).find((item) => item.dataset.id === String(activePersonId))
-            : personList.querySelector('.item');
+        const activeItem = personList.querySelector('.item.active');
         if (activeItem) {
             activePersonId = activeItem.dataset.id || '';
             const currentDetail = activeItem.dataset.detail || '';
@@ -681,7 +679,12 @@
             renderPersonAttachments(currentFiles);
             renderDetail(jobDetail, activeJobDetail, currentHighlights);
         } else {
+            activePersonId = '';
+            activeMatchedSkills = [];
+            renderDetail(personDetail, t("match.empty_person_detail"));
             renderPersonAttachments([]);
+            renderDetail(jobDetail, activeJobDetail);
+            if (workspace.dataset.view === 'comparing') setMatchView('matching');
         }
         updateDetailFeedbackStates();
         updatePersonSelectionUI();
@@ -955,31 +958,66 @@
         personList.appendChild(loading);
     }
 
-    const selectJobItem = async (item) => {
+    const setMatchView = (view) => {
+        const previousView = workspace.dataset.view;
+        const previousLeft = jobDetailPanel.getBoundingClientRect().left;
+        const browsingJobs = view === 'jobs' || view === 'switching';
+        workspace.dataset.view = view;
+        jobListPanel.hidden = !browsingJobs;
+        jobListToggle.hidden = browsingJobs;
+        personListPanel.hidden = browsingJobs;
+        personDetailPanel.hidden = view !== 'comparing';
+        matchBtn.hidden = !browsingJobs;
+        matchBtn.disabled = !activeJobId;
+        openJobFeedbackId = '';
+        openPersonFeedbackId = '';
+        workspace.querySelectorAll('.mail-feedback-popover.is-visible').forEach((popover) => {
+            popover.classList.remove('is-visible');
+        });
+        setDetailFeedbackOpen('');
+        if (previousView !== view && window.innerWidth > 1060 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            const offset = previousLeft - jobDetailPanel.getBoundingClientRect().left;
+            jobDetailPanel.animate([{transform: `translateX(${offset}px)`}, {transform: 'translateX(0)'}], {
+                duration: 250, easing: 'ease-out'
+            });
+        }
+    };
+
+    const clearMatch = () => {
+        ++matchRequestSeq;
+        activePersonId = '';
+        activeMatchedSkills = [];
+        openPersonFeedbackId = '';
+        renderPersonList([]);
+        personList.scrollTop = 0;
+        personDetail.scrollTop = 0;
+    };
+
+    const selectJobItem = (item) => {
         if (!item) return;
-        clearPersonSelection();
-        const requestSeq = ++matchRequestSeq;
         jobList.querySelectorAll('.item').forEach(li => li.classList.remove('active'));
         item.classList.add('active');
-        setDetailFeedbackOpen('');
         activeJobId = item.dataset.id || '';
         activeJobDetail = item.getAttribute('data-detail') || '';
-        activeMatchedSkills = [];
-        renderDetail(jobDetail, activeJobDetail, activeMatchedSkills);
-        activePersonId = '';
-        updateDetailFeedbackStates();
-        const raw = item?.dataset?.item || '{}';
-        let payload;
-        try {
-            payload = JSON.parse(raw);
-        } catch {
-            payload = {};
-        }
+        clearMatch();
+        setMatchView(workspace.dataset.view === 'jobs' ? 'jobs' : 'switching');
+        jobDetail.scrollTop = 0;
+    };
+
+    jobListToggle.addEventListener('click', () => {
+        clearMatch();
+        setMatchView('switching');
+    });
+
+    const matchCurrentJob = async () => {
+        if (!activeJobId) return;
+        clearMatch();
+        const requestSeq = matchRequestSeq;
+        setMatchView('matching');
         setPersonLoading(t("match.loading_match"));
         try {
-            const projectId = payload?.id || '';
             const params = new URLSearchParams({
-                id: projectId,
+                id: activeJobId,
                 strict_price: String(strictPrice.checked)
             });
             const url = `/api/mail-projects/match?${params.toString()}`;
@@ -998,7 +1036,7 @@
             renderPersonList(matchItems);
         } catch (err) {
             if (requestSeq !== matchRequestSeq) return;
-            console.error('上报点击事件失败', err);
+            console.error('match failed', err);
             if (personList) {
                 currentPersonItems = [];
                 activePersonId = '';
@@ -1010,9 +1048,12 @@
                 renderDetail(personDetail, t("match.empty_person_detail"));
                 renderPersonAttachments([]);
                 updateDetailFeedbackStates();
+                matchBtn.hidden = false;
             }
         }
     };
+
+    matchBtn.addEventListener('click', matchCurrentJob);
 
     bindListClick('job-list', 'job-detail', selectJobItem);
     bindListClick('person-list', 'person-detail', (item, highlights) => {
@@ -1020,7 +1061,11 @@
         activeMatchedSkills = highlights || [];
         const currentFiles = parseDatasetJSON(item, 'files') || [];
         renderPersonAttachments(currentFiles);
+        const jobScrollTop = jobDetail.scrollTop;
         renderDetail(jobDetail, activeJobDetail, activeMatchedSkills);
+        jobDetail.scrollTop = jobScrollTop;
+        personDetail.scrollTop = 0;
+        setMatchView('comparing');
         updateDetailFeedbackStates();
     });
 
@@ -1228,6 +1273,11 @@
         if (isEntryMailLoading && !targetMailId) {
             return;
         }
+        clearMatch();
+        activeJobId = '';
+        activeJobDetail = '';
+        renderDetail(jobDetail, t("match.empty_job_detail"));
+        setMatchView(workspace.dataset.view === 'jobs' ? 'jobs' : 'switching');
         const requestSeq = ++jobRequestSeq;
         currentPage = page;
         const params = targetMailId
@@ -1308,6 +1358,7 @@
         }
     }
 
+    setMatchView('jobs');
     fetchJobs(1, initialMailId ? {mailId: initialMailId} : {});
 
 </script>

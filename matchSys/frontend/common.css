@@ -4013,7 +4013,150 @@ svg {
   align-items: start;
 }
 .bpmatch-page .c-filter-grid {
-  grid-template-columns: max-content minmax(max-content, 1.5fr) minmax(0, 3fr);
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: end;
+}
+.bpmatch-page .sender-group,
+.bpmatch-page .search-input {
+  min-width: 0;
+}
+.bpmatch-page #job-search-btn {
+  flex-shrink: 0;
+}
+body > .bpmatch-page {
+  display: grid;
+  grid-template-columns: minmax(280px, 0.85fr) minmax(0, 1.4fr);
+  gap: 16px;
+  height: 100dvh;
+  min-height: 0;
+}
+.bpmatch-page[data-view="matching"] {
+  grid-template-columns: 38px minmax(0, 1fr) minmax(280px, 0.75fr);
+}
+.bpmatch-page[data-view="comparing"] {
+  grid-template-columns: 38px minmax(0, 1fr) minmax(0, 1fr) minmax(250px, 0.75fr);
+}
+.bpmatch-page > .c-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+body > .bpmatch-page > [hidden],
+.bpmatch-page #match-btn[hidden] {
+  display: none;
+}
+.bpmatch-page .match-list.jobs,
+.bpmatch-page .match-list.persons,
+.bpmatch-page .detail.detail-text {
+  flex: 1;
+  min-height: 0;
+  max-height: none;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+}
+.bpmatch-page .panel-title,
+.bpmatch-page .filters,
+.bpmatch-page .pagination,
+.bpmatch-page .detail-actions,
+.bpmatch-page .detail-actions-left,
+.bpmatch-page .bpmatch-match-controls {
+  flex-shrink: 0;
+}
+.bpmatch-page .match-person-list-header,
+.bpmatch-page .pagination,
+.bpmatch-page .bpmatch-match-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.bpmatch-page .bpmatch-match-controls {
+  margin-top: 12px;
+}
+.bpmatch-page .item-main {
+  min-width: 0;
+}
+.bpmatch-page #person-attachments {
+  flex-shrink: 0;
+  max-height: 80px;
+  overflow-y: auto;
+}
+.bpmatch-page .bpmatch-job-toggle {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px 6px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--primary);
+  font: inherit;
+  cursor: pointer;
+}
+.bpmatch-page .bpmatch-toggle-label {
+  writing-mode: vertical-rl;
+  letter-spacing: 3px;
+}
+@media (min-width: 1061px) and (prefers-reduced-motion: no-preference) {
+  .bpmatch-page[data-view="matching"] .bpmatch-people-panel {
+    animation: bpmatch-enter-right 250ms ease-out;
+  }
+  .bpmatch-page[data-view="switching"] .bpmatch-jobs-panel {
+    animation: bpmatch-enter-left 250ms ease-out;
+  }
+}
+@keyframes bpmatch-enter-right {
+  from { transform: translateX(24px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+@keyframes bpmatch-enter-left {
+  from { transform: translateX(-24px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+@media (max-width: 1060px) {
+  body > .bpmatch-page {
+    height: auto;
+    min-height: 100dvh;
+    grid-template-columns: minmax(240px, 0.85fr) minmax(0, 1.4fr);
+  }
+  .bpmatch-page[data-view="matching"],
+  .bpmatch-page[data-view="comparing"] {
+    grid-template-columns: 34px minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .bpmatch-page > .c-card {
+    height: 70dvh;
+    min-height: 360px;
+  }
+  .bpmatch-page[data-view="comparing"] .bpmatch-people-panel {
+    grid-column: 2 / 4;
+    height: 320px;
+    min-height: 0;
+  }
+  .bpmatch-page[data-view="comparing"] .bpmatch-job-toggle {
+    grid-row: 1 / 3;
+  }
+}
+@media (max-width: 600px) {
+  body > .bpmatch-page {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bpmatch-page[data-view="matching"],
+  .bpmatch-page[data-view="comparing"] {
+    grid-template-columns: 34px minmax(0, 1fr);
+  }
+  .bpmatch-page[data-view="matching"] .bpmatch-job-toggle {
+    grid-row: 1 / 3;
+  }
+  .bpmatch-page[data-view="comparing"] .bpmatch-job-toggle {
+    grid-row: 1 / 4;
+  }
+  .bpmatch-page[data-view="matching"] .bpmatch-people-panel,
+  .bpmatch-page[data-view="comparing"] .bpmatch-person-panel,
+  .bpmatch-page[data-view="comparing"] .bpmatch-people-panel {
+    grid-column: 2;
+  }
 }
 .match-page .price-filter-group {
   min-width: max-content;

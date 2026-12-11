@@ -146,6 +146,8 @@
                     <span data-i18n="match.select_all_results">全选</span>
                 </label>
                 <span id="result-selected-count" class="match-result-selected-count"></span>
+                <button class="c-btn c-btn-ghost c-btn-sm" type="button" id="share-btn" disabled
+                        data-i18n="match.share">复制分享链接</button>
             </div>
             <div class="filters c-filter-grid">
                 <div class="filter-group c-filter-group">
@@ -206,6 +208,7 @@
     const casePriceInput = document.getElementById('case-price');
     const caseInfoInput = document.getElementById('case-info');
     const sendBtn = document.getElementById('send-btn');
+    const shareBtn = document.getElementById('share-btn');
     const pageStateKey = 'match_page_state';
     const resumeState = {
         prefill: null,
@@ -243,6 +246,7 @@
         resultSelectAll.checked = availableIds.length > 0 && selectedCount === availableIds.length;
         resultSelectAll.indeterminate = selectedCount > 0 && selectedCount < availableIds.length;
         sendBtn.disabled = selectedCount === 0;
+        shareBtn.disabled = selectedCount === 0;
         sendBtn.textContent = selectedCount
             ? format('match.process_selected_results', {count: selectedCount})
             : t('match.send');
@@ -252,6 +256,39 @@
         selectedResultIds.clear();
         updateResultSelectionUI();
     };
+
+    shareBtn.addEventListener('click', async () => {
+        const url = new URL(window.MatchSys.buildAppUrl('match.html'));
+        url.searchParams.set('type', getActiveView() === 'people' ? 'project' : 'technician');
+        currentItems.forEach((item) => {
+            if (selectedResultIds.has(String(item.id))) {
+                url.searchParams.append('id', item.id);
+            }
+        });
+        const shareUrl = new URL(window.MatchSys.buildAppUrl('index.html'));
+        shareUrl.hash = window.MatchSys.normalizeAppRoute(url.toString());
+        let copied = false;
+        try {
+            await navigator.clipboard.writeText(shareUrl.toString());
+            copied = true;
+        } catch (err) {
+            const textarea = document.createElement('textarea');
+            textarea.value = shareUrl.toString();
+            textarea.setAttribute('readonly', 'readonly');
+            textarea.style.position = 'fixed';
+            textarea.style.left = '-9999px';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                copied = document.execCommand('copy');
+            } catch (error) {
+                copied = false;
+            } finally {
+                textarea.remove();
+            }
+        }
+        alert(t(copied ? 'match.share_copied' : 'match.share_copy_failed'));
+    });
 
     viewButtons.forEach(btn => {
         btn.addEventListener('click', () => {
@@ -967,7 +1004,7 @@
         }
     });
 
-    const fetchCases = async () => {
+    const fetchCases = async (sharedIds = []) => {
         const view = getActiveView();
         const introText = view === 'cases'
             ? (caseInfoInput ? caseInfoInput.value.trim() : '')
@@ -1002,7 +1039,12 @@
                 fallbackMessage: t("common.load_failed")
             });
 
-            const items = Array.isArray(result.data?.items) ? result.data.items : [];
+            let items = Array.isArray(result.data?.items) ? result.data.items : [];
+            if (sharedIds.length) {
+                const ids = new Set(sharedIds);
+                items = items.filter((item) => ids.has(String(item.id)));
+                items.forEach((item) => selectedResultIds.add(String(item.id)));
+            }
             renderList(items);
         } catch (err) {
             console.error('fetch cases failed', err);
@@ -1113,6 +1155,12 @@
     };
 
     const init = () => {
+        const params = new URLSearchParams(window.location.search);
+        const sharedIds = params.getAll('id');
+        if (sharedIds.length) {
+            setView(params.get('type') === 'technician' ? 'cases' : 'people');
+            return sharedIds;
+        }
         let payload = window.MatchSys.readJSONFromLocalStorage('match_prefill');
         if (payload) {
             setView('people');
@@ -1125,8 +1173,7 @@
         }
     }
 
-    init();
-    fetchCases();
+    fetchCases(init());
 </script>
 </body>
 </html>
